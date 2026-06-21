@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BigQuery Release Notes | Interactive Dashboard</title>
+    <!-- SEO Meta Tags -->
+    <meta name="description" content="Explore, search, and filter the latest Google Cloud BigQuery release notes, features, deprecations, and updates in a modern interactive dashboard.">
+    <meta name="keywords" content="BigQuery, Google Cloud, release notes, changelog, SQL, data warehouse, database, updates">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body class="dark-theme">
+    <!-- Custom Gradient Background Blobs for Glassmorphism -->
+    <div class="bg-blur-blobs">
+        <div class="blob blob-purple"></div>
+        <div class="blob blob-indigo"></div>
+        <div class="blob blob-cyan"></div>
+    </div>
+
+    <!-- App Container -->
+    <div class="app-container">
+        
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-logo">
+                <div class="logo-icon">
+                    <i class="fa-solid fa-database"></i>
+                    <i class="fa-solid fa-sparkles spark"></i>
+                </div>
+                <div class="logo-text">
+                    <h1>BigQuery</h1>
+                    <span class="badge-sub">Release Notes Hub</span>
+                </div>
+            </div>
+            
+            <div class="header-actions">
+                <span class="last-fetched-container">
+                    Last updated: <strong id="last-fetched-time">Loading...</strong>
+                </span>
+                <button id="btn-refresh" class="btn btn-primary" title="Check for new release notes">
+                    <i class="fa-solid fa-arrows-rotate spinner-icon"></i>
+                    <span>Fetch Latest</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Stats Overview Panel -->
+        <section class="stats-overview" id="stats-panel">
+            <div class="stat-card fade-in">
+                <div class="stat-icon icon-total"><i class="fa-solid fa-list-check"></i></div>
+                <div class="stat-details">
+                    <h3 id="stat-total" class="counter">0</h3>
+                    <p>Total Updates</p>
+                </div>
+            </div>
+            <div class="stat-card fade-in">
+                <div class="stat-icon icon-features"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                <div class="stat-details">
+                    <h3 id="stat-features" class="counter">0</h3>
+                    <p>New Features</p>
+                </div>
+            </div>
+            <div class="stat-card fade-in">
+                <div class="stat-icon icon-issues"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                <div class="stat-details">
+                    <h3 id="stat-issues" class="counter">0</h3>
+                    <p>Issues & Alerts</p>
+                </div>
+            </div>
+            <div class="stat-card fade-in">
+                <div class="stat-icon icon-announcements"><i class="fa-solid fa-bullhorn"></i></div>
+                <div class="stat-details">
+                    <h3 id="stat-announcements" class="counter">0</h3>
+                    <p>Announcements</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Workspace Layout -->
+        <main class="app-workspace">
+            
+            <!-- Sidebar Panel: Filters & Navigation -->
+            <aside class="sidebar-panel">
+                <div class="sidebar-section">
+                    <h2><i class="fa-solid fa-magnifying-glass"></i> Search</h2>
+                    <div class="search-box-container">
+                        <input type="text" id="search-input" placeholder="Search keywords..." autocomplete="off">
+                        <button id="search-clear-btn" class="search-clear-btn" title="Clear search">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="sidebar-section">
+                    <h2><i class="fa-solid fa-tags"></i> Categories</h2>
+                    <div class="category-filters" id="category-filter-list">
+                        <!-- Populated dynamically via JS -->
+                        <div class="category-skeleton"></div>
+                        <div class="category-skeleton"></div>
+                        <div class="category-skeleton"></div>
+                    </div>
+                </div>
+
+                <div class="sidebar-section">
+                    <h2><i class="fa-solid fa-calendar-days"></i> Timeline</h2>
+                    <div class="timeline-filters">
+                        <div class="select-wrapper">
+                            <select id="year-filter">
+                                <option value="all">All Years</option>
+                                <!-- Populated dynamically -->
+                            </select>
+                            <i class="fa-solid fa-chevron-down select-chevron"></i>
+                        </div>
+                        
+                        <div class="select-wrapper">
+                            <select id="month-filter" disabled>
+                                <option value="all">All Months</option>
+                                <!-- Populated dynamically -->
+                            </select>
+                            <i class="fa-solid fa-chevron-down select-chevron"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sidebar-footer">
+                    <button id="btn-reset-filters" class="btn btn-secondary btn-block">
+                        <i class="fa-solid fa-filter-circle-xmark"></i>
+                        Reset Filters
+                    </button>
+                </div>
+            </aside>
+
+            <!-- Main Content: Release Notes Feed -->
+            <section class="feed-panel">
+                <!-- Active Filters Breadcrumb Bar -->
+                <div class="active-filters-bar" id="active-filters-bar" style="display: none;">
+                    <span class="filters-label">Active filters:</span>
+                    <div class="active-filters-chips" id="active-filters-chips"></div>
+                    <button id="clear-chips-link" class="clear-chips-link">Clear all</button>
+                </div>
+
+                <div class="feed-header">
+                    <h2 id="feed-title-text"><i class="fa-solid fa-clock-rotate-left"></i> Latest Updates</h2>
+                    <span class="notes-count-badge" id="notes-count-badge">0 updates</span>
+                </div>
+
+                <!-- Release Notes Cards -->
+                <div class="notes-feed-container" id="notes-feed-container">
+                    <!-- Loading Skeleton cards -->
+                    <div class="note-card-skeleton"></div>
+                    <div class="note-card-skeleton"></div>
+                    <div class="note-card-skeleton"></div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>Made with <i class="fa-solid fa-heart beat" style="color: var(--color-accent-pink);"></i> for Google BigQuery developers.</p>
+            <p class="feed-source-info">Data aggregated from <a href="https://cloud.google.com/bigquery/docs/release-notes" target="_blank" rel="noopener noreferrer">Google Cloud BigQuery Docs <i class="fa-solid fa-arrow-up-right-from-square"></i></a></p>
+        </footer>
+    </div>
+
+    <!-- Note Detail Modal -->
+    <div class="modal-overlay" id="note-modal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <span class="modal-date" id="modal-date">June 17, 2026</span>
+                <span class="badge" id="modal-category">Feature</span>
+                <button class="modal-close-btn" id="modal-close-btn">&times;</button>
+            </div>
+            <div class="modal-body" id="modal-body-content">
+                <!-- Filled dynamically -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="modal-copy-btn">
+                    <i class="fa-solid fa-copy"></i> Copy Link
+                </button>
+                <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary" id="modal-gcp-link">
+                    Open in GCP Docs <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- Script Entry Point -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
